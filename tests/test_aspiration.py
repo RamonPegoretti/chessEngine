@@ -1,7 +1,7 @@
 """Aspiration windows at the root (REQ-013, covers REQ-005).
 
-aspiration_search must always return the same score as a full-window
-search_root, however far off the previous depth's score was.
+Without pruning, aspiration_search must always return the same score as a
+full-window search_root, however far off the previous depth's score was.
 """
 
 import chess
@@ -29,6 +29,13 @@ POSITIONS = [
 ]
 
 
+@pytest.fixture
+def no_pruning(monkeypatch):
+    """Reverse futility pruning depends on the window, so a narrow-window
+    search may legitimately differ from a full one; compare without it."""
+    monkeypatch.setattr(engine, "RFP_MAX_DEPTH", 0)
+
+
 def full_window_score(board, depth):
     engine.clear_transposition_table()
     engine.clear_history()
@@ -40,7 +47,7 @@ def full_window_score(board, depth):
 
 @pytest.mark.parametrize("fen", POSITIONS)
 @pytest.mark.parametrize("guess", [-2000, -300, -60, 0, 60, 300, 2000, None])
-def test_aspiration_matches_full_window(fen, guess):
+def test_aspiration_matches_full_window(no_pruning, fen, guess):
     board = chess.Board(fen)
     expected = full_window_score(board, 3)
     previous = expected if guess is None else expected + guess
@@ -60,7 +67,7 @@ def test_aspiration_finds_mates(fen, uci):
 
 
 @pytest.mark.parametrize("fen", POSITIONS)
-def test_find_best_move_score_unchanged(fen):
+def test_find_best_move_score_unchanged(no_pruning, fen):
     board = chess.Board(fen)
     expected = full_window_score(board, 4)
     engine.clear_transposition_table()
