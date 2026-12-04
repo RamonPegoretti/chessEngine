@@ -346,6 +346,14 @@ def negamax(board, depth, alpha, beta):
     remaining ply, the node is assumed to fail high and the static
     evaluation is returned without searching. This prunes, so unlike the
     rest of the search it can (rarely) change the result.
+
+    Null move pruning: in a null-window node with the static evaluation at
+    or above beta, the side to move "passes" (a null move) and the opponent
+    gets a search reduced by NMP_BASE_REDUCTION + depth // NMP_DEPTH_DIVISOR
+    extra plies. If the pass still scores at least beta, a real move would
+    too (having the move is almost always an advantage), so the node is cut
+    off. Not done in check, twice in a row, or without pieces other than
+    pawns (zugzwang). This also prunes.
     """
     check_time()
     score = terminal_score(board, depth)
@@ -373,13 +381,23 @@ def negamax(board, depth, alpha, beta):
             if alpha >= beta:
                 return entry_score
 
-    if (not pv_node and depth <= RFP_MAX_DEPTH and abs(beta) < MATE_SCORE
-            and not board.is_check()):
+    if not pv_node and abs(beta) < MATE_SCORE and not board.is_check():
+        static_eval = evaluate(board) * side_sign(board)
         # Reverse futility pruning: far enough above beta that the
         # opponent is very unlikely to catch up within `depth` plies.
-        static_eval = evaluate(board) * side_sign(board)
-        if static_eval - RFP_MARGIN * depth >= beta:
+        if depth <= RFP_MAX_DEPTH and static_eval - RFP_MARGIN * depth >= beta:
             return static_eval
+        # Null move pruning: even after passing, still at least beta.
+        if (depth >= NMP_MIN_DEPTH and static_eval >= beta
+                and not (board.move_stack and not board.move_stack[-1])
+                and has_non_pawn_material(board, board.turn)):
+            child = board.copy()
+            child.push(chess.Move.null())
+            reduction = NMP_BASE_REDUCTION + depth // NMP_DEPTH_DIVISOR
+            score = -negamax(child, max(depth - 1 - reduction, 0), -beta, -beta + 1)
+            if score >= beta:
+                # A mate found after a pass is not a real mate.
+                return beta if score >= MATE_SCORE else score
 
     moves = ordered_moves(board)
     if tt_move in moves:
@@ -413,6 +431,22 @@ def negamax(board, depth, alpha, beta):
 # at, and the margin in centipawns per remaining ply.
 RFP_MAX_DEPTH = 6
 RFP_MARGIN = 80
+
+
+# Null move pruning (see negamax): smallest remaining depth it is tried at,
+# and the depth reduction of the null search, NMP_BASE_REDUCTION + depth //
+# NMP_DEPTH_DIVISOR plies on top of the move itself.
+NMP_MIN_DEPTH = 3
+NMP_BASE_REDUCTION = 3
+NMP_DEPTH_DIVISOR = 3
+
+
+def has_non_pawn_material(board, color):
+    """Whether `color` has a knight, bishop, rook or queen. Without one,
+    zugzwang (being forced to move is bad) is common, and null move
+    pruning would get it wrong."""
+    return bool(board.occupied_co[color]
+                & ~(board.pawns | board.kings))
 
 
 def pvs_child(child, depth, alpha, beta, first):
