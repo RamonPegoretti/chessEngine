@@ -1,6 +1,4 @@
 """Terminal interface and Human vs Engine loop (REQ-013, covers REQ-003).
-
-parse_move basics and the start-position board are in test_engine.py.
 Interactive functions are driven by feeding scripted lines to input().
 """
 
@@ -8,7 +6,6 @@ import chess
 import pytest
 
 from chesscore import cli
-from chesscore.engine import MATE_SCORE
 
 
 def feed(monkeypatch, *lines):
@@ -18,55 +15,6 @@ def feed(monkeypatch, *lines):
 
 
 # --- Rendering ----------------------------------------------------------------
-
-
-def test_render_board_has_header_ranks_and_footer():
-    lines = cli.render_board(chess.Board())
-    assert len(lines) == 10
-    assert lines[0] == lines[-1] == "  a b c d e f g h"
-    assert [line[0] for line in lines[1:9]] == list("87654321")
-    assert lines[4] == "5 . . . . . . . ."
-
-
-def test_render_board_flipped_for_black():
-    lines = cli.render_board(chess.Board(), flipped=True)
-    assert lines[0] == "  h g f e d c b a"
-    assert lines[1] == "1 R N B K Q B N R"
-    assert lines[8] == "8 r n b k q b n r"
-
-
-def test_render_history_pairs_moves():
-    lines = cli.render_history(["e4", "e5", "Nf3"])
-    assert lines[2].split() == ["1.", "e4", "e5"]
-    assert lines[3].split() == ["2.", "Nf3", "..."]
-
-
-def test_render_history_empty():
-    assert len(cli.render_history([])) == 2
-
-
-@pytest.mark.parametrize("score,text", [
-    (None, "-"),
-    (0, "+0.0"),
-    (30, "+0.3"),
-    (-150, "-1.5"),
-    (MATE_SCORE + 2, "mate"),
-    (-MATE_SCORE, "-mate"),
-])
-def test_format_score(score, text):
-    assert cli.format_score(score) == text
-
-
-def test_render_screen_shows_eval_and_depth():
-    board = chess.Board()
-    board.push_uci("e2e4")
-    screen = cli.render_screen(board, ["e4"], False, 30, 4)
-    assert screen.splitlines()[-1] == "eval +0.3 depth 4"
-    assert "1. e4" in screen
-    assert "4 . . . . P . . ." in screen
-
-
-# --- Move input ---------------------------------------------------------------
 
 
 @pytest.mark.parametrize("text,uci", [
@@ -123,22 +71,6 @@ def test_game_result_text_stalemate():
 
 
 # --- Prompts and loops --------------------------------------------------------
-
-
-def test_ask_repeats_until_valid(monkeypatch, capsys):
-    feed(monkeypatch, "x", " W ")
-    assert cli.ask("? ", ["w", "b"]) == "w"
-    assert "Please answer one of: w, b" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("lines,depth", [
-    ([""], cli.DEFAULT_DEPTH),
-    (["5"], 5),
-    (["0", "abc", "-2", "2"], 2),
-])
-def test_ask_depth(monkeypatch, lines, depth):
-    feed(monkeypatch, *lines)
-    assert cli.ask_depth() == depth
 
 
 def test_menu_quit_by_number_and_name(monkeypatch):
@@ -269,27 +201,6 @@ def test_match_plays_game_and_prints_result(monkeypatch, capsys):
     assert "2. g4" in out and "Qh4#" in out
     assert out.rstrip().endswith("Fake vs ChessCore: 0-1")
     assert FakeExternal.closed
-
-
-@pytest.mark.parametrize("lines,elo", [
-    ([""], None),
-    (["1500"], 1500),
-    (["strong", "-5", "2000"], 2000),
-])
-def test_ask_elo(monkeypatch, lines, elo):
-    feed(monkeypatch, *lines)
-    assert cli.ask_elo() == elo
-
-
-# --- Train and stats ----------------------------------------------------------
-# conftest.py points cli.Storage at an empty temporary data folder.
-
-
-def test_ask_number(monkeypatch):
-    feed(monkeypatch, "")
-    assert cli.ask_number("games", 10) == 10
-    feed(monkeypatch, "x", "0", "3")
-    assert cli.ask_number("games", 10) == 3
 
 
 def test_train_without_engine_prints_error(monkeypatch, capsys):

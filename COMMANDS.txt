@@ -54,7 +54,7 @@ set CHESSCORE_ENGINE=C:\path\to\engine.exe
 python -m pytest
 
 Only the tests in one file:
-python -m pytest tests\test_engine.py
+python -m pytest tests\test_cli.py
 
 Show the name of every test:
 python -m pytest -v
