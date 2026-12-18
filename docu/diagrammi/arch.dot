@@ -1,0 +1,18 @@
+digraph G { rankdir=TB; bgcolor=white; node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#EAF1FB", color="#4C78A8"]; edge [fontname="DejaVu Sans", fontsize=9, color="#555555"];
+user [label="Utente\n(terminale)", shape=oval, fillcolor="#FFF3D6", color="#D69E2E"];
+main [label="__main__.py\navvio: python -m chesscore"];
+cli [label="cli.py\nmenu, modalità play / match /\ntrain / stats, disegno scacchiera"];
+engine [label="engine.py\nvalutazione + ricerca\n(negamax, alpha-beta, quiescence,\nTT, history, PVS, aspiration, RFP)"];
+uci [label="uci.py\nmotore esterno via UCI\n(partite contro Stockfish)"];
+train [label="train.py\ntraining: partite, ELO,\ntuning dei pesi (Texel)"];
+storage [label="storage.py\npersistenza JSON,\nesportazione PGN, versioni"];
+versus [label="versus.py\npartite tra versioni\n(SPRT)"];
+pychess [label="libreria python-chess\nregole, mosse legali, FEN/PGN, UCI", shape=component, fillcolor="#EEEEEE", color="#777777"];
+sf [label="Stockfish 18\n(processo esterno)", shape=oval, fillcolor="#FDE2E2", color="#C53030"];
+data [label="cartella data/\ngames.json, stats.json,\nversions.json, positions.json, pgn/", shape=folder, fillcolor="#E6F4EA", color="#38A169"];
+user -> main -> cli; cli -> engine [label="find_best_move"]; cli -> uci; cli -> train; cli -> storage [label="stats"];
+train -> uci; train -> engine [label="pesi"]; train -> storage; uci -> engine; uci -> sf [label="UCI (stdin/stdout)", dir=both];
+storage -> data [dir=both]; versus -> engine; versus -> storage;
+engine -> pychess [style=dashed]; uci -> pychess [style=dashed]; storage -> pychess [style=dashed];
+{rank=same; engine; uci; train} {rank=same; pychess; sf; data}
+}
