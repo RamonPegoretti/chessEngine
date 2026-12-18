@@ -1,0 +1,9 @@
+digraph G { rankdir=TB; node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#4C78A8"]; edge [fontname="DejaVu Sans", fontsize=9];
+fb [label="find_best_move\niterative deepening\n(profondità 1, 2, 3 ... N)\nlimite di tempo opzionale"];
+as [label="aspiration_search\nfinestra stretta attorno\nal punteggio precedente"];
+sr [label="search_root\nprova tutte le mosse,\nprima la migliore precedente"];
+ng [label="negamax (ricorsivo)\nalpha-beta, transposition table,\nRFP, PVS, history"];
+qs [label="quiescence\nsolo catture fino a\nposizione tranquilla"];
+ev [label="evaluate\nmateriale, posizione,\nmobilità, re, sviluppo", fillcolor="#E6F4EA", color="#38A169"];
+fb->as->sr->ng; ng->ng [label="figlio\n(copia scacchiera)"]; ng->qs [label="profondità 0"]; qs->ev; ng->ev [label="RFP"];
+}

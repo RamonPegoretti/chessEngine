@@ -1,0 +1,16 @@
+digraph G { rankdir=TB; node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#4C78A8"]; edge [fontname="DejaVu Sans", fontsize=9];
+s [label="Inizio: scelta 'play'", shape=oval, fillcolor="#FFF3D6"];
+c [label="Scegli colore (w/b)\ne profondità di ricerca"];
+p [label="Stampa scacchiera,\nstorico mosse e valutazione"];
+o [label="Partita finita?\n(scacco matto, stallo, patta)", shape=diamond, fillcolor="#F7F7F7"];
+t [label="Tocca all'utente?", shape=diamond, fillcolor="#F7F7F7"];
+i [label="Leggi mossa\n(e2e4 oppure Nf3)"];
+q [label="'quit'?", shape=diamond, fillcolor="#F7F7F7"];
+v [label="Mossa legale?", shape=diamond, fillcolor="#F7F7F7"];
+e [label="Messaggio di errore"];
+m [label="Motore: find_best_move\n(ricerca sulla posizione)"];
+a [label="Esegui la mossa\ne aggiungila allo storico"];
+r [label="Mostra risultato", shape=oval, fillcolor="#FFF3D6"];
+x [label="Partita abbandonata", shape=oval, fillcolor="#FFF3D6"];
+s->c->p->o; o->r [label="sì"]; o->t [label="no"]; t->i [label="sì"]; t->m [label="no"]; i->q; q->x [label="sì"]; q->v [label="no"]; v->e [label="no"]; e->p; v->a [label="sì"]; m->a; a->p;
+}

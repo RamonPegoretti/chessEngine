@@ -1,0 +1,17 @@
+digraph G { rankdir=TB; node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#EAF1FB", color="#4C78A8"]; edge [fontname="DejaVu Sans", fontsize=9];
+s [label="Inizio: scelta 'train'", shape=oval, fillcolor="#FFF3D6"];
+c [label="Numero di partite, profondità,\nrating di Stockfish"];
+f [label="Stockfish trovato?", shape=diamond, fillcolor="#F7F7F7"];
+err [label="Messaggio di errore", shape=oval, fillcolor="#FFF3D6"];
+g [label="Gioca una partita contro Stockfish\n(colori alternati)"];
+sv [label="Salva in games.json,\n1 partita su 10 in PGN"];
+el [label="Aggiorna vittorie/patte/sconfitte\ne ELO stimato (stats.json)"];
+more [label="Altre partite?", shape=diamond, fillcolor="#F7F7F7"];
+ref [label="Stockfish gioca contro sé stesso\ne valuta le posizioni (positions.json)"];
+en [label="Almeno 1000 posizioni?", shape=diamond, fillcolor="#F7F7F7"];
+tu [label="Tuning dei pesi (Texel):\nriduce l'errore rispetto a Stockfish"];
+b [label="Errore minore?", shape=diamond, fillcolor="#F7F7F7"];
+nv [label="Nuova versione del motore\n(versions.json)"];
+r [label="Riepilogo della sessione", shape=oval, fillcolor="#FFF3D6"];
+s->c->f; f->err [label="no"]; f->g [label="sì"]; g->sv->el->more; more->g [label="sì"]; more->ref [label="no"]; ref->en; en->r [label="no"]; en->tu [label="sì"]; tu->b; b->nv [label="sì"]; b->r [label="no"]; nv->r;
+}

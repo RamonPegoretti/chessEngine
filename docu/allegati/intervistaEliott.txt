@@ -1,0 +1,39 @@
+modalità HvE:
+modalità di gioco human v engine
+
+motore base:
+l'AI contro cui si gioca, versione base
+
+minimax:
+algoritmo di selezione delle mosse. 
+Durante il suo turno, l'AI cerca le mosse che alzano di più la valutazione della partita in suo favore.
+Allo stesso tempo, cerca le mosse migliori che l'avversario potrebbe giocare, per capire quale mossa dà il miglior 
+vantaggio a lungo termine se giocata in quel momento.
+la potenza di questo algoritmo è limitata dalla profondità dell'analisi, più mosse vengono simulate, più sarà forte la 
+giocata del motore.
+l'AI sceglie sempre la variante che può concedere il minore vantaggio possibile all'avversario:
+se in una variante, a dipendenza della mossa del giocatore umano si può ottenere una valutazione minima di 2 o massima di 9 e in un'altra
+si otterrebbe invece una minima di 3 o una massima di 5, l'AI sceglierebbe la seconda, per minimizzare il rischio. questo perché
+l'AI da per scontato che il giocatore esegua le mosse migliori e quindi non regali vantaggio all'AI
+
+alpha-beta:
+è un sistema di ottimizzazione.
+si assegnano le variabili A e B rispettivamente al migliore valore MAX e a migliore valore MIN ottenibili dalla posizione attuale.
+nel caso il valore A dovesse essere maggiore di B, si abbandonerebbe l'analisi del ramo, siccome si suppone che l'avversario non permetta
+di raggiungere tale posizione.
+se utilizzato correttamente, questo algoritmo permette di ridurre la ramificazione da X a sqrt(X), permettendo di analizzare al doppio della
+profondità con lo stesso costo (risorse pc e tempo).
+è importante definire un ordine in cui si testano le mosse, prediligendo quelle feneralmente miglilori (catture, scacchi, …)
+
+ricerca basata su copia della scacchiera:
+lavora su scacchiere parallele in background per decidere qual'è la mossa migliore
+
+config parametri di ricerca:
+config parametri del motore (depth)
+
+UCI:
+											---da approfondire
+
+PGN:
+formato scrittura delle mosse e metadati partita
+
