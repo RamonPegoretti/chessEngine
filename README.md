@@ -105,4 +105,4 @@ python -m pytest
 - `chesscore/train.py`: training mode, Elo estimate and weight tuning (REQ-010, REQ-012)
 - `chesscore/storage.py`: JSON files, PGN export and engine versions (REQ-008, REQ-009, REQ-011)
 - `chesscore/cli.py`: main menu, Human vs Engine mode (REQ-003) and match mode
-- `tests/`: automated tests, including perft (REQ-013)
+- `tests/`: automated tests of the use cases (REQ-013)
