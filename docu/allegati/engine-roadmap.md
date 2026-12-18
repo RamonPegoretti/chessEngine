@@ -1,64 +1,64 @@
-# ChessCore engine roadmap
+# Roadmap del motore ChessCore
 
-The order to add the features from Ramon's list (saer.zip). Each step is one PR, with a test match against the previous version before moving on. Ticked items are done.
+L'ordine in cui aggiungere le funzionalità dalla lista di Ramon (saer.zip). Ogni passo è una PR, con una partita di test contro la versione precedente prima di proseguire. Gli elementi spuntati sono completati.
 
-## Stage 1: search foundations
+## Fase 1: fondamenta della ricerca
 
-- [x] 1. **Negamax** (fail-soft) instead of minimax. One function serves both sides: each side maximises its own score, and the score flips sign at every level.
-- [x] 2. **Iterative deepening**: search depth 1, then 2, then 3, and so on, keeping the best move of the last finished depth.
-- [x] 3. **Hard time limit**: stop searching when the time per move runs out, and play the best move found so far.
-- [x] 4. **Version test matches**: let a new ChessCore version play the previous one over many games and report whether it is stronger (a simple SPRT). This lets every later step be checked.
-- [x] 5. **Basic move ordering** (captures by MVV-LVA). Already in, together with promotions and checks first.
-- [x] 6. **Quiescence search**: at the end of the search, keep looking at captures until the position is quiet. This fixes "I take your queen, but miss that you take mine back".
-- [x] 7. **Transposition table**: remember positions already searched, and try the remembered best move first.
+- [x] 1. **Negamax** (fail-soft) al posto di minimax. Un'unica funzione serve entrambi i lati: ogni lato massimizza il proprio punteggio, che cambia segno a ogni livello.
+- [x] 2. **Iterative deepening**: ricerca a profondità 1, poi 2, poi 3 e così via, mantenendo la mossa migliore dell'ultima profondità completata.
+- [x] 3. **Limite di tempo rigido**: interrompe la ricerca quando il tempo per mossa scade e gioca la mossa migliore trovata fino a quel momento.
+- [x] 4. **Partite di test tra versioni**: fa giocare una nuova versione di ChessCore contro quella precedente su molte partite e indica se è più forte (un semplice SPRT). Questo permette di verificare ogni passo successivo.
+- [x] 5. **Ordinamento base delle mosse** (catture tramite MVV-LVA). Già presente, insieme a promozioni e scacchi per primi.
+- [x] 6. **Quiescence search**: alla fine della ricerca, continua a considerare le catture finché la posizione non è tranquilla. Questo risolve il caso "prendo la tua regina, ma non vedo che tu riprendi la mia".
+- [x] 7. **Transposition table**: ricorda le posizioni già analizzate e prova per prima la mossa migliore memorizzata.
 
-## Stage 2: move ordering and pruning
+## Fase 2: ordinamento delle mosse e potatura
 
 - [x] 8. Butterfly history heuristic
 - [x] 9. PVS (principal variation search)
 - [x] 10. Aspiration windows
 - [x] 11. RFP (reverse futility pruning)
 - [ ] 12. NMP (null move pruning)
-- [ ] 13. LMR (late move reductions, log formula)
+- [ ] 13. LMR (late move reductions, formula logaritmica)
 - [ ] 14. Killer moves
 - [ ] 15. LMP (late move pruning)
 - [ ] 16. Futility pruning
 - [ ] 17. IIR (internal iterative reduction)
 - [ ] 18. Improving heuristic
 - [ ] 19. QS SEE pruning
-- [ ] 20. PVS SEE pruning (captures and quiets)
+- [ ] 20. PVS SEE pruning (catture e mosse quiete)
 - [ ] 21. Continuation history (CMH, FMH)
 - [ ] 22. Capture history heuristic
 - [ ] 23. History pruning
 - [ ] 24. Singular extensions
-- [ ] 25. Multicut (from the singular search result)
-- [ ] 26. Double, triple and negative extensions
-- [ ] 27. Cutnode (in negative extensions, LMR and so on)
+- [ ] 25. Multicut (dal risultato della ricerca singolare)
+- [ ] 26. Estensioni doppie, triple e negative
+- [ ] 27. Cutnode (nelle estensioni negative, LMR e così via)
 - [ ] 28. Static eval correction history
 - [ ] 29. QS futility pruning
 
-## Time management (on hold: Ramon asked to leave it out for now)
+## Gestione del tempo (in sospeso: Ramon ha chiesto di tralasciarla per ora)
 
-- [ ] 30. Soft time limit, checked before each new depth
-- [ ] 31. Node-based scaling
-- [ ] 32. Best move stability
-- [ ] 33. Eval stability
+- [ ] 30. Limite di tempo morbido, controllato prima di ogni nuova profondità
+- [ ] 31. Scalatura basata sui nodi
+- [ ] 32. Stabilità della mossa migliore
+- [ ] 33. Stabilità della valutazione
 
-Parameter tuning (for example SPSA) after each addition, using the version test matches from step 4.
+Tuning dei parametri (ad esempio SPSA) dopo ogni aggiunta, usando le partite di test tra versioni del punto 4.
 
-## Stage 3: NNUE evaluation (later, needs a decision first)
+## Fase 3: valutazione NNUE (più avanti, serve prima una decisione)
 
-An NNUE would replace the hand-written evaluation and the current Texel tuning. ChessCore is written in Python, which runs a neural network much more slowly than C++, so this needs numpy and a test of whether it pays off. The items that make sense in Python:
+Una NNUE sostituirebbe la valutazione scritta a mano e l'attuale tuning Texel. ChessCore è scritto in Python, che esegue una rete neurale molto più lentamente del C++, quindi serve numpy e una verifica se ne vale la pena. Gli elementi che hanno senso in Python:
 
-- [ ] 34. Data generation: self-play from an opening book plus random moves, removing very unbalanced positions
-- [ ] 35. Basic NNUE (768->N)x2->1 with SCReLU, trained on low WDL
-- [ ] 36. Training: linear or cosine learning-rate decay, increasing WDL schedule, a final fine-tuning stage
-- [ ] 37. Accumulator updates: only add and subtract the pieces that moved, done lazily
-- [ ] 38. Horizontal mirroring
-- [ ] 39. Output buckets by piece count (8)
-- [ ] 40. Input buckets by king position, plus Finny tables
-- [ ] 41. Data: higher node counts, random FEN skipping, piece-count filtering, WDL skipping, relabelling
+- [ ] 34. Generazione dei dati: self-play da un libro di aperture più mosse casuali, eliminando le posizioni molto sbilanciate
+- [ ] 35. NNUE di base (768->N)x2->1 con SCReLU, addestrata su WDL basso
+- [ ] 36. Addestramento: decadimento del learning rate lineare o coseno, schedule WDL crescente, una fase finale di fine-tuning
+- [ ] 37. Aggiornamento degli accumulatori: aggiunge e sottrae solo i pezzi che si sono mossi, in modo lazy
+- [ ] 38. Specchiatura orizzontale
+- [ ] 39. Output bucket per numero di pezzi (8)
+- [ ] 40. Input bucket per posizione del re, più tabelle Finny
+- [ ] 41. Dati: conteggi di nodi più alti, skip casuale dei FEN, filtro per numero di pezzi, skip WDL, rietichettatura
 
-These items are CPU-instruction optimisations for C++ or Rust engines and can't be done from Python, so they are left out: dpbusd and packus, sparse affine and its permutations, vbmi2 threats, king-plane merging. Multilayer networks, dual activations, threat inputs and pawn-pawn inputs could come after 41, but they cost a lot of speed in Python.
+Questi elementi sono ottimizzazioni a livello di istruzioni CPU per motori in C++ o Rust e non si possono fare da Python, quindi vengono tralasciati: dpbusd e packus, sparse affine e le sue permutazioni, minacce vbmi2, unione dei piani del re. Reti multistrato, doppie attivazioni, input sulle minacce e input pedone-pedone potrebbero arrivare dopo il punto 41, ma costano molta velocità in Python.
 
-The acronym list in the zip is reference only.
+L'elenco degli acronimi nello zip è solo di riferimento.
